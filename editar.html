@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Pergunta</title>
+    <script src="funcoes.js"></script>
+</head>
+<body style="text-align: center; font-family: sans-serif; max-width: 600px; margin: 40px auto;">
+    <script>
+        verificarAcesso('admin'); 
+    </script>
+
+    <h2 id="tituloEdicao">Editar Pergunta</h2>
+    
+    <form id="formEditar" style="display: none;">
+        <label>Pergunta:</label><br>
+        <input type="text" id="perguntaEdit" required><br><br>
+
+        <label>Tipo:</label><br>
+        <select id="tipoEdit">
+            <option value="Texto">Resposta de Texto</option>
+            <option value="Multipla">Múltipla Escolha</option>
+        </select><br><br>
+
+        <label>Opções (separadas por ; ):</label><br>
+        <input type="text" id="opcoesEdit"><br><br>
+
+        <label>Gabarito:</label><br>
+        <input type="text" id="gabaritoEdit" required><br><br>
+
+        <button type="submit">Salvar Alterações</button>
+        <a href="index.html">Cancelar</a>
+    </form>
+
+    <script>
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+        const perguntaData = buscarPergunta(id);
+
+        if (!perguntaData) {
+            document.body.innerHTML = "Pergunta não encontrada! <a href='index.html'>Voltar</a>";
+        } else {
+            document.getElementById('tituloEdicao').innerText = `Editar Pergunta (ID: ${id})`;
+            document.getElementById('formEditar').style.display = "block";
+            
+            document.getElementById('perguntaEdit').value = perguntaData.pergunta;
+            document.getElementById('tipoEdit').value = perguntaData.tipo;
+            document.getElementById('opcoesEdit').value = perguntaData.opcoes;
+            document.getElementById('gabaritoEdit').value = perguntaData.gabarito;
+
+            document.getElementById('formEditar').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alterarPergunta(
+                    id,
+                    document.getElementById('tipoEdit').value,
+                    document.getElementById('perguntaEdit').value,
+                    document.getElementById('opcoesEdit').value,
+                    document.getElementById('gabaritoEdit').value
+                );
+                window.location.href = 'index.html';
+            });
+        }
+    </script>
+</body>
+</html>

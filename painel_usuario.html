@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Área de Respostas</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; line-height: 1.6; background-color: #f4f4f9; }
+        .bloco { border: 1px solid #ccc; padding: 15px; margin: 10px 0; background: #fff; border-radius: 5px; box-shadow: 2px 2px 5px rgba(0,0,0,0.1); }
+        hr { margin: 20px 0; }
+        summary { cursor: pointer; color: #fff; background: #007BFF; padding: 8px 12px; border-radius: 4px; display: inline-block; margin-top: 10px; font-weight: bold; outline: none; }
+        summary:hover { background: #0056b3; }
+        .gabarito-texto { margin-top: 10px; padding: 10px; background: #eef; border-left: 4px solid #007BFF; }
+    </style>
+    <script src="funcoes.js"></script>
+</head>
+<body>
+    <script>
+        const usuario = verificarAcesso('comum');
+    </script>
+
+    <h2>Painel do Aluno / Usuário</h2>
+    <p>Bem-vindo(a), <strong id="nomeUsuario"></strong> | <a href="#" onclick="sair()">Sair do sistema</a></p>
+    <hr>
+    
+    <h3>Perguntas Disponíveis</h3>
+    <div id="listaUsuario"></div>
+
+    <script>
+        document.getElementById('nomeUsuario').innerText = usuario.nome;
+        const lista = listarPerguntas();
+        const container = document.getElementById('listaUsuario');
+
+        if (lista.length === 0) {
+            container.innerHTML = "<p>Nenhuma pergunta foi disponibilizada pelo administrador ainda.</p>";
+        } else {
+            lista.forEach(col => {
+                let html = `<div class="bloco">
+                    <strong>${col.pergunta}</strong> <br>`;
+                
+                if (col.tipo === "Multipla" && col.opcoes) {
+                    html += `<ul style="margin-top: 5px;">`;
+                    col.opcoes.split(';').forEach(opcao => {
+                        html += `<li>${opcao.trim()}</li>`;
+                    });
+                    html += `</ul>`;
+                } else {
+                    html += `<br>`;
+                }
+
+                html += `<details>
+                    <summary>Mostrar Gabarito</summary>
+                    <div class="gabarito-texto">
+                        <strong>Resposta Correta:</strong> ${col.gabarito}
+                    </div>
+                </details>
+                </div>`;
+                container.innerHTML += html;
+            });
+        }
+    </script>
+</body>
+</html>

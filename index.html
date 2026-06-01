@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciador de Perguntas</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; line-height: 1.6; }
+        .bloco { border: 1px solid #000; padding: 10px; margin: 10px 0; background: #f9f9f9; }
+        .alerta { color: green; font-weight: bold; margin-bottom: 15px; }
+        hr { margin: 20px 0; }
+        label { display: block; margin-top: 10px; }
+    </style>
+    <script src="funcoes.js"></script>
+</head>
+<body>
+    <script>
+        const usuario = verificarAcesso('admin');
+    </script>
+
+    <h2>Sistema de Perguntas e Respostas</h2>
+    <p>Usuário logado: <strong id="nomeUsuario"></strong> | <a href="#" onclick="sair()">sair</a></p>
+    <p id="mensagemSucesso" class="alerta"></p>
+
+    <div class="bloco">
+        <h3>Cadastrar nova pergunta</h3>
+        <form id="formNovaPergunta">
+            <label>Pergunta:</label>
+            <input type="text" id="pergunta" required style="width: 300px;">
+
+            <label>Tipo:</label>
+            <select id="tipo">
+                <option value="Texto">Resposta de Texto</option>
+                <option value="Multipla">Múltipla Escolha</option>
+            </select>
+
+            <label>Opções (se for Múltipla, separe por ; ):</label>
+            <input type="text" id="opcoes" placeholder="Ex: Sim;Não;Talvez" style="width: 300px;">
+
+            <label>Gabarito (Resposta Correta):</label>
+            <input type="text" id="gabarito" required style="width: 300px;"><br><br>
+
+            <button type="submit">Salvar</button>
+        </form>
+    </div>
+
+    <hr>
+    <h2>Todas as perguntas cadastradas</h2>
+    <div id="listaPerguntas"></div>
+
+    <script>
+        document.getElementById('nomeUsuario').innerText = usuario.nome;
+
+        function renderizarPerguntas() {
+            const lista = listarPerguntas();
+            const container = document.getElementById('listaPerguntas');
+            container.innerHTML = '';
+
+            if (lista.length === 0) {
+                container.innerHTML = "<p>Nenhuma pergunta cadastrada.</p>";
+                return;
+            }
+
+            lista.forEach(col => {
+                let html = `<div class="bloco">
+                    <strong>ID:</strong> ${col.id} | 
+                    <strong>Tipo:</strong> ${col.tipo}<br>
+                    <strong>Pergunta:</strong> ${col.pergunta}<br>`;
+                
+                if (col.tipo === "Multipla" && col.opcoes) {
+                    html += `<strong>Opções:</strong> ${col.opcoes.replace(/;/g, " - ")}<br>`;
+                }
+                
+                html += `<strong>Gabarito:</strong> ${col.gabarito}<br>
+                    <button onclick="deletar('${col.id}')" style="color: red; margin-top: 10px; cursor: pointer;">Excluir</button>
+                    <a href="editar.html?id=${col.id}" style="margin-left: 10px; text-decoration: none; color: blue;">[ Editar ]</a>
+                    <a href="ver_pergunta.html?id=${col.id}" style="margin-left: 10px; text-decoration: none; color: green;">[ Visualizar ]</a>
+                </div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        document.getElementById('formNovaPergunta').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const p = document.getElementById('pergunta').value;
+            cadastrarPergunta(
+                document.getElementById('tipo').value,
+                p,
+                document.getElementById('opcoes').value,
+                document.getElementById('gabarito').value
+            );
+            document.getElementById('mensagemSucesso').innerHTML = `Sucesso: A pergunta '<strong>${p}</strong>' foi salva!`;
+            this.reset();
+            renderizarPerguntas();
+        });
+
+        function deletar(id) {
+            excluirPergunta(id);
+            renderizarPerguntas();
+        }
+
+        renderizarPerguntas(); 
+    </script>
+</body>
+</html>

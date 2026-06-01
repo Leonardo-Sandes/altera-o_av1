@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Sistema</title>
+    <style>
+        body { font-family: sans-serif; }
+        .container { display: flex; gap: 50px; justify-content: center; margin-top: 50px; }
+        .caixa { border: 1px solid #ccc; padding: 20px; border-radius: 8px; width: 300px; background: #f9f9f9; }
+        .erro { color: red; text-align: center; font-weight: bold; }
+        input, select, button { width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
+    </style>
+    <script src="funcoes.js"></script>
+</head>
+<body>
+    <h2 style="text-align:center;">Acesso ao Sistema</h2>
+    <p id="mensagem" class="erro"></p>
+
+    <div class="container">
+        <div class="caixa">
+            <h3>Login</h3>
+            <form id="formLogin">
+                <input type="text" id="loginLog" placeholder="Login" required>
+                <input type="password" id="senhaLog" placeholder="Senha" required>
+                <button type="submit">Entrar</button>
+            </form>
+        </div>
+
+        <div class="caixa">
+            <h3>Novo Usuário</h3>
+            <form id="formCadastro">
+                <input type="text" id="nomeCad" placeholder="Seu Nome" required>
+                <input type="text" id="loginCad" placeholder="Crie um Login" required>
+                <input type="password" id="senhaCad" placeholder="Crie uma Senha" required>
+                <label>Tipo de Conta:</label>
+                <select id="tipoCad" required>
+                    <option value="comum">Usuário Comum</option>
+                    <option value="admin">Administrador</option>
+                </select>
+                <button type="submit">Cadastrar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('formCadastro').addEventListener('submit', function(e) {
+            e.preventDefault();
+            cadastrarUsuario(
+                document.getElementById('nomeCad').value,
+                document.getElementById('loginCad').value,
+                document.getElementById('senhaCad').value,
+                document.getElementById('tipoCad').value
+            );
+            const msg = document.getElementById('mensagem');
+            msg.innerText = "Usuário cadastrado com sucesso! Faça o login.";
+            msg.style.color = "green";
+            this.reset();
+        });
+
+        
+        document.getElementById('formLogin').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = realizarLogin(
+                document.getElementById('loginLog').value,
+                document.getElementById('senhaLog').value
+            );
+            
+            if (user) {
+                if (user.tipo === 'admin') {
+                    window.location.href = 'index.html';
+                } else {
+                    window.location.href = 'painel_usuario.html';
+                }
+            } else {
+                const msg = document.getElementById('mensagem');
+                msg.innerText = "Login ou senha incorretos!";
+                msg.style.color = "red";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes da Pergunta</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
+        .detalhe { border: 2px solid #007BFF; padding: 20px; border-radius: 8px; }
+    </style>
+    <script src="funcoes.js"></script>
+</head>
+<body>
+    <script>
+        verificarAcesso(); 
+    </script>
+
+    <h2>Detalhes da Pergunta</h2>
+    <div id="conteudoDetalhe"></div>
+    <br>
+    <a href="javascript:history.back()">Voltar para a Lista</a> 
+
+    <script>
+        const id = new URLSearchParams(window.location.search).get('id');
+        const p = buscarPergunta(id);
+
+        if (!p) {
+            document.getElementById('conteudoDetalhe').innerHTML = "Pergunta não encontrada.";
+        } else {
+            let html = `<div class="detalhe">
+                <p><strong>ID:</strong> ${p.id}</p>
+                <p><strong>Tipo:</strong> ${p.tipo}</p>
+                <p><strong>Enunciado:</strong> ${p.pergunta}</p>`;
+            
+            if (p.tipo === "Multipla") {
+                html += `<p><strong>Opções:</strong> ${p.opcoes}</p>`;
+            }
+            
+            html += `<p><strong>Gabarito Oficial:</strong> ${p.gabarito}</p></div>`;
+            document.getElementById('conteudoDetalhe').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
